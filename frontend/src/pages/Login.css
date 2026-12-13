@@ -1,0 +1,693 @@
+/* ========================================
+   LOGIN PAGE
+======================================== */
+
+.login-page {
+  position: relative;
+  min-height: 100vh;
+  width: 100%;
+  overflow: hidden;
+
+  background: linear-gradient(
+    180deg,
+    #8ec5d6 0%,
+    #b7d9c5 50%,
+    #3f7655 100%
+  );
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  font-family: Arial, sans-serif;
+}
+
+
+/* ========================================
+   BACK BUTTON
+======================================== */
+
+.back-button {
+  position: absolute;
+
+  top: 28px;
+  left: 28px;
+
+  z-index: 10;
+
+  width: 46px;
+  height: 46px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 50%;
+
+  background: rgba(255, 255, 255, 0.15);
+
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+
+  color: white;
+
+  font-size: 25px;
+  line-height: 1;
+
+  cursor: pointer;
+
+  transition:
+    background 0.2s ease,
+    transform 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.back-button:hover {
+  background: rgba(255, 255, 255, 0.25);
+
+  border-color: rgba(255, 255, 255, 0.5);
+
+  transform: translateX(-2px);
+}
+
+.back-button:active {
+  transform: translateX(-2px) scale(0.95);
+}
+
+/* ========================================
+   NATURE BACKGROUND
+======================================== */
+
+.nature-decoration {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+
+/* ---------- Sun ---------- */
+
+.sun {
+  position: absolute;
+
+  width: 150px;
+  height: 150px;
+
+  border-radius: 50%;
+
+  background: #f7d774;
+
+  top: 10%;
+  right: 15%;
+
+  box-shadow:
+    0 0 50px rgba(247, 215, 116, 0.45),
+    0 0 100px rgba(247, 215, 116, 0.2);
+}
+
+
+/* ---------- Clouds ---------- */
+
+.cloud {
+  position: absolute;
+
+  width: 160px;
+  height: 40px;
+
+  border-radius: 50px;
+
+  background: rgba(255, 255, 255, 0.45);
+}
+
+.cloud::before,
+.cloud::after {
+  content: "";
+
+  position: absolute;
+
+  background: inherit;
+  border-radius: 50%;
+}
+
+.cloud::before {
+  width: 65px;
+  height: 65px;
+
+  left: 25px;
+  bottom: 5px;
+}
+
+.cloud::after {
+  width: 80px;
+  height: 80px;
+
+  right: 20px;
+  bottom: 5px;
+}
+
+.cloud-one {
+  top: 17%;
+  left: 10%;
+}
+
+.cloud-two {
+  top: 30%;
+  right: 4%;
+
+  transform: scale(0.7);
+  opacity: 0.6;
+}
+
+
+/* ========================================
+   HILLS
+======================================== */
+
+.hill {
+  position: absolute;
+
+  bottom: -80px;
+
+  border-radius: 50% 50% 0 0;
+}
+
+.hill-one {
+  width: 75%;
+  height: 430px;
+
+  left: -20%;
+
+  background: #6fa879;
+
+  transform: rotate(-5deg);
+}
+
+.hill-two {
+  width: 80%;
+  height: 380px;
+
+  right: -20%;
+
+  background: #4d8b60;
+
+  transform: rotate(5deg);
+}
+
+
+/* ========================================
+   RIVER
+======================================== */
+
+.river {
+  position: absolute;
+
+  bottom: -100px;
+  left: 42%;
+
+  width: 230px;
+  height: 400px;
+
+  background: #73bdd1;
+
+  clip-path: polygon(
+    42% 0%,
+    60% 0%,
+    75% 20%,
+    55% 40%,
+    70% 60%,
+    100% 100%,
+    0% 100%,
+    25% 65%,
+    45% 45%,
+    25% 20%
+  );
+
+  opacity: 0.7;
+}
+
+
+/* ========================================
+   TREES
+======================================== */
+
+.tree {
+  position: absolute;
+  bottom: 80px;
+}
+
+.tree-trunk {
+  width: 20px;
+  height: 100px;
+
+  margin: auto;
+
+  background: #70452a;
+
+  border-radius: 5px;
+}
+
+.tree-top {
+  position: absolute;
+
+  width: 110px;
+  height: 110px;
+
+  left: 50%;
+  bottom: 65px;
+
+  transform: translateX(-50%);
+
+  border-radius: 50%;
+
+  background: #28734a;
+
+  box-shadow:
+    30px 15px 0 #3d8b56,
+    -30px 20px 0 #4b9c61;
+}
+
+.tree-one {
+  left: 8%;
+  transform: scale(0.9);
+}
+
+.tree-two {
+  right: 8%;
+  transform: scale(0.75);
+}
+
+
+/* ========================================
+   LEAVES
+======================================== */
+
+.leaf {
+  position: absolute;
+
+  font-size: 40px;
+
+  opacity: 0.75;
+}
+
+.leaf-one {
+  top: 22%;
+  left: 27%;
+
+  transform: rotate(-20deg);
+}
+
+.leaf-two {
+  top: 40%;
+  right: 22%;
+
+  transform: rotate(30deg);
+}
+
+.leaf-three {
+  top: 15%;
+  left: 47%;
+
+  transform: rotate(15deg);
+}
+
+
+/* ========================================
+   DARK OVERLAY
+======================================== */
+
+.background-overlay {
+  position: absolute;
+  inset: 0;
+
+  background:
+    linear-gradient(
+      180deg,
+      rgba(15, 50, 40, 0.15),
+      rgba(10, 35, 28, 0.55)
+    );
+
+  z-index: 1;
+}
+
+
+/* ========================================
+   LOGIN CONTAINER
+======================================== */
+
+.login-container {
+  position: relative;
+
+  z-index: 2;
+
+  width: 100%;
+
+  display: flex;
+  justify-content: center;
+
+  padding: 30px;
+}
+
+
+/* ========================================
+   LOGIN CARD
+======================================== */
+
+.login-card {
+  width: 430px;
+
+  padding: 42px 45px;
+
+  border-radius: 22px;
+
+  background: rgba(255, 255, 255, 0.16);
+
+  border: 1px solid rgba(255, 255, 255, 0.35);
+
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+
+  box-shadow:
+    0 25px 60px rgba(0, 0, 0, 0.22);
+
+  color: white;
+}
+
+
+/* ========================================
+   LOGO
+======================================== */
+
+.login-logo {
+  text-align: center;
+
+  font-size: 25px;
+  font-weight: 700;
+
+  letter-spacing: -0.5px;
+
+  margin-bottom: 25px;
+}
+
+.login-logo span {
+  color: #b9ed8f;
+}
+
+
+/* ========================================
+   TEXT
+======================================== */
+
+.login-subtitle {
+  text-align: center;
+
+  margin-bottom: 8px;
+
+  color: #d8f3df;
+
+  font-size: 14px;
+}
+
+.login-card h1 {
+  text-align: center;
+
+  font-size: 28px;
+
+  margin: 0;
+
+  font-weight: 600;
+}
+
+.login-description {
+  text-align: center;
+
+  color: rgba(255, 255, 255, 0.72);
+
+  font-size: 14px;
+
+  line-height: 1.6;
+
+  margin: 12px auto 30px;
+
+  max-width: 330px;
+}
+
+
+/* ========================================
+   FORM
+======================================== */
+
+.login-form {
+  display: flex;
+  flex-direction: column;
+
+  gap: 18px;
+}
+
+.input-group {
+  display: flex;
+  flex-direction: column;
+
+  gap: 8px;
+}
+
+.input-group label {
+  font-size: 13px;
+
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.input-group input {
+  width: 100%;
+
+  height: 48px;
+
+  padding: 0 16px;
+
+  border: 1px solid rgba(255, 255, 255, 0.25);
+
+  border-radius: 10px;
+
+  outline: none;
+
+  background: rgba(255, 255, 255, 0.14);
+
+  color: white;
+
+  font-size: 14px;
+
+  transition: 0.2s ease;
+}
+
+.input-group input::placeholder {
+  color: rgba(255, 255, 255, 0.55);
+}
+
+.input-group input:focus {
+  border-color: #b9ed8f;
+
+  background: rgba(255, 255, 255, 0.2);
+
+  box-shadow: 0 0 0 3px rgba(185, 237, 143, 0.12);
+}
+
+
+/* ========================================
+   PASSWORD ROW
+======================================== */
+
+.password-label {
+  display: flex;
+
+  justify-content: space-between;
+
+  align-items: center;
+}
+
+.forgot-password {
+  border: none;
+
+  background: none;
+
+  color: #c5edaa;
+
+  font-size: 12px;
+
+  cursor: pointer;
+}
+
+.forgot-password:hover {
+  color: white;
+}
+
+
+/* ========================================
+   REMEMBER ME
+======================================== */
+
+.remember-row {
+  margin-top: -5px;
+}
+
+.remember-me {
+  display: flex;
+
+  align-items: center;
+
+  gap: 8px;
+
+  color: rgba(255, 255, 255, 0.75);
+
+  font-size: 13px;
+
+  cursor: pointer;
+}
+
+.remember-me input {
+  accent-color: #6cae54;
+
+  cursor: pointer;
+}
+
+
+/* ========================================
+   LOGIN BUTTON
+======================================== */
+
+.login-submit {
+  height: 50px;
+
+  border: none;
+
+  border-radius: 10px;
+
+  background: #dcefb5;
+
+  color: #23452c;
+
+  font-weight: 700;
+
+  font-size: 14px;
+
+  cursor: pointer;
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: center;
+
+  gap: 10px;
+
+  transition: all 0.2s ease;
+}
+
+.login-submit:hover {
+  background: #c8e89c;
+
+  transform: translateY(-1px);
+
+  box-shadow:
+    0 8px 20px rgba(0, 0, 0, 0.15);
+}
+
+.login-submit span {
+  font-size: 18px;
+}
+
+
+/* ========================================
+   SIGN UP
+======================================== */
+
+.signup-text {
+  text-align: center;
+
+  margin-top: 25px;
+
+  font-size: 13px;
+
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.signup-link {
+  border: none;
+
+  background: none;
+
+  color: #c5edaa;
+
+  font-weight: 600;
+
+  margin-left: 5px;
+
+  cursor: pointer;
+}
+
+.signup-link:hover {
+  color: white;
+}
+
+
+/* ========================================
+   MOBILE
+======================================== */
+
+@media (max-width: 600px) {
+
+  .login-container {
+    padding: 20px;
+  }
+
+  .login-card {
+    padding: 32px 25px;
+
+    border-radius: 18px;
+  }
+
+  .login-card h1 {
+    font-size: 24px;
+  }
+
+  .sun {
+    width: 100px;
+    height: 100px;
+
+    right: 5%;
+  }
+
+  .river {
+    left: 35%;
+  }
+
+  .tree-one {
+    left: -5%;
+  }
+
+  .tree-two {
+    right: -5%;
+  }
+}
+
+/* ALERT MESSAGES */
+.auth-alert {
+  padding: 12px 16px;
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: 500;
+  margin-bottom: 20px;
+  line-height: 1.4;
+}
+
+.alert-error {
+  background: #fdf2f2;
+  border: 1px solid #f8b4b4;
+  color: #9b2c2c;
+}
+
+.alert-success {
+  background: #edf7ed;
+  border: 1px solid #a3d9a5;
+  color: #1e5631;
+}

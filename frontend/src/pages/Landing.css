@@ -1,0 +1,384 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+.landing-page {
+  min-height: 100vh;
+  font-family: "Inter", sans-serif;
+  color: #17352b;
+  background: #f5f8f2;
+  overflow: hidden;
+}
+
+
+/* =========================
+   NAVBAR
+========================= */
+
+.navbar {
+  height: 70px;
+  width: 100%;
+  padding: 0 7%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  position: fixed;
+  z-index: 10;
+
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.logo {
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+  color: white;
+}
+
+.logo span {
+  font-weight: 400;
+  color: #d9f2d0;
+}
+
+.nav-buttons {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.login-btn,
+.signup-btn {
+  border: none;
+  cursor: pointer;
+  font-size: 14px;
+  padding: 10px 20px;
+  border-radius: 25px;
+  transition: 0.25s ease;
+}
+
+.login-btn {
+  background: #24533e;
+  color: rgb(255, 255, 255);
+}
+
+.login-btn:hover {
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.signup-btn {
+  background: white;
+  color: #24533e;
+  font-weight: 600;
+}
+
+.signup-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+}
+
+
+/* =========================
+   HERO
+========================= */
+
+.hero {
+  min-height: 650px;
+  position: relative;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  text-align: center;
+
+  background:
+    linear-gradient(
+      180deg,
+      #82c5d8 0%,
+      #a9d7d4 45%,
+      #dce9d2 72%,
+      #6c9c60 100%
+    );
+
+  overflow: hidden;
+}
+
+.hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+
+  background:
+    radial-gradient(
+      circle at 75% 20%,
+      rgba(255, 255, 255, 0.55),
+      transparent 25%
+    );
+
+  pointer-events: none;
+}
+
+
+/* =========================
+   HERO CONTENT
+========================= */
+
+.hero-content {
+  position: relative;
+  z-index: 5;
+
+  max-width: 850px;
+  padding: 60px 25px 170px;
+
+  color: white;
+}
+
+.ai-badge {
+  display: inline-block;
+
+  padding: 7px 16px;
+  margin-bottom: 25px;
+
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  border-radius: 30px;
+
+  background: rgba(255, 255, 255, 0.12);
+
+  font-size: 12px;
+  letter-spacing: 0.3px;
+
+  backdrop-filter: blur(8px);
+}
+
+.hero h1 {
+  font-size: clamp(45px, 6vw, 72px);
+  line-height: 1.03;
+  font-weight: 400;
+  letter-spacing: -2px;
+}
+
+.hero h1 span {
+  font-family: Georgia, serif;
+  font-style: italic;
+  font-weight: 400;
+}
+
+.hero-description {
+  max-width: 580px;
+  margin: 25px auto 35px;
+
+  font-size: 17px;
+  line-height: 1.8;
+  font-weight: 400;
+  letter-spacing: 0.1px;
+
+  color: rgba(12, 49, 5, 0.9);
+}
+
+
+/* =========================
+   GUEST QUIZ
+========================= */
+
+.quiz-option {
+  margin-top: 15px;
+}
+
+.quiz-option p {
+  font-size: 12px;
+  margin-bottom: 10px;
+  opacity: 0.9;
+}
+
+.guest-btn {
+  border: none;
+  padding: 14px 24px;
+
+  border-radius: 30px;
+
+  background: white;
+  color: #28553f;
+
+  font-size: 14px;
+  font-weight: 600;
+
+  cursor: pointer;
+
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12);
+
+  transition: all 0.25s ease;
+}
+
+.guest-btn span {
+  margin-left: 10px;
+  font-size: 17px;
+}
+
+.guest-btn:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.18);
+}
+
+
+/* =========================
+   NATURE DECORATION
+========================= */
+
+.nature-decoration {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.sun {
+  position: absolute;
+
+  width: 170px;
+  height: 170px;
+
+  right: 10%;
+  top: 18%;
+
+  border-radius: 50%;
+
+  background: rgba(255, 243, 188, 0.55);
+
+  filter: blur(2px);
+}
+
+.hill {
+  position: absolute;
+
+  bottom: -120px;
+
+  width: 80%;
+  height: 280px;
+
+  border-radius: 50% 50% 0 0;
+}
+
+.hill-one {
+  left: -15%;
+
+  background: #548451;
+
+  transform: rotate(5deg);
+}
+
+.hill-two {
+  right: -15%;
+
+  background: #709c62;
+
+  transform: rotate(-5deg);
+}
+
+.leaf {
+  position: absolute;
+  font-size: 60px;
+  opacity: 0.7;
+}
+
+.leaf-one {
+  bottom: 55px;
+  left: 8%;
+  transform: rotate(-25deg);
+}
+
+.leaf-two {
+  bottom: 70px;
+  right: 10%;
+  transform: rotate(25deg);
+}
+
+
+/* =========================
+   ABOUT SECTION
+========================= */
+
+.about-section {
+  background: #f5f8f2;
+
+  padding: 90px 8% 110px;
+
+  text-align: center;
+}
+
+.about-content {
+  max-width: 720px;
+  margin: auto;
+}
+
+.section-label {
+  margin-bottom: 18px;
+
+  font-size: 11px;
+  font-weight: 700;
+
+  letter-spacing: 2px;
+
+  color: #71906b;
+}
+
+.about-section h2 {
+  font-size: 38px;
+  line-height: 1.2;
+
+  font-weight: 400;
+
+  color: #234536;
+}
+
+.about-section h2 span {
+  font-family: Georgia, serif;
+  font-style: italic;
+}
+
+.about-section p:last-child {
+  margin-top: 22px;
+
+  font-size: 15px;
+  line-height: 1.8;
+
+  color: #65766d;
+}
+
+
+/* =========================
+   RESPONSIVE
+========================= */
+
+@media (max-width: 700px) {
+
+  .navbar {
+    padding: 0 5%;
+  }
+
+  .hero {
+    min-height: 620px;
+  }
+
+  .hero-content {
+    padding-bottom: 150px;
+  }
+
+  .hero h1 {
+    font-size: 45px;
+  }
+
+  .hero-description {
+    font-size: 14px;
+  }
+
+  .about-section {
+    padding: 70px 7%;
+  }
+
+  .about-section h2 {
+    font-size: 30px;
+  }
+
+}

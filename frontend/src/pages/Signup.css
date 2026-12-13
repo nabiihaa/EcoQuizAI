@@ -1,0 +1,757 @@
+/* ========================================
+   SIGNUP PAGE
+======================================== */
+
+.signup-page {
+  position: relative;
+
+  min-height: 100vh;
+  width: 100%;
+
+  overflow: hidden;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  font-family: Arial, sans-serif;
+
+  background:
+    linear-gradient(
+      180deg,
+      #071a2d 0%,
+      #0c2940 45%,
+      #102d2c 100%
+    );
+}
+
+
+/* ========================================
+   BACK BUTTON
+======================================== */
+
+.back-button {
+  position: absolute;
+
+  top: 28px;
+  left: 28px;
+
+  z-index: 10;
+
+  width: 46px;
+  height: 46px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 50%;
+
+  background: rgba(255, 255, 255, 0.08);
+
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+
+  color: white;
+
+  font-size: 25px;
+
+  cursor: pointer;
+
+  transition: 0.2s ease;
+}
+
+.back-button:hover {
+  background: rgba(255, 255, 255, 0.16);
+
+  transform: translateX(-2px);
+}
+
+
+/* ========================================
+   NIGHT NATURE
+======================================== */
+
+.night-nature {
+  position: absolute;
+
+  inset: 0;
+
+  overflow: hidden;
+
+  pointer-events: none;
+}
+
+
+/* ========================================
+   MOON
+======================================== */
+
+.moon {
+  position: absolute;
+
+  width: 120px;
+  height: 120px;
+
+  top: 11%;
+  right: 15%;
+
+  border-radius: 50%;
+
+  background: #e8f1d4;
+
+  box-shadow:
+    0 0 30px rgba(232, 241, 212, 0.45),
+    0 0 80px rgba(232, 241, 212, 0.18);
+}
+
+
+/* Small shadow to create crescent effect */
+
+.moon::after {
+  content: "";
+
+  position: absolute;
+
+  width: 110px;
+  height: 110px;
+
+  top: -8px;
+  left: 20px;
+
+  border-radius: 50%;
+
+  background: #0b2438;
+}
+
+
+/* ========================================
+   STARS
+======================================== */
+
+.star {
+  position: absolute;
+
+  color: #e9f5c9;
+
+  font-size: 18px;
+
+  opacity: 0.8;
+
+  text-shadow:
+    0 0 8px rgba(233, 245, 201, 0.7);
+}
+
+.star-one {
+  top: 13%;
+  left: 15%;
+}
+
+.star-two {
+  top: 21%;
+  left: 28%;
+}
+
+.star-three {
+  top: 12%;
+  left: 43%;
+}
+
+.star-four {
+  top: 28%;
+  left: 53%;
+}
+
+.star-five {
+  top: 18%;
+  right: 28%;
+}
+
+.star-six {
+  top: 35%;
+  right: 15%;
+}
+
+.star-seven {
+  top: 10%;
+  right: 38%;
+}
+
+
+/* ========================================
+   CLOUDS
+======================================== */
+
+.night-cloud {
+  position: absolute;
+
+  width: 150px;
+  height: 35px;
+
+  border-radius: 50px;
+
+  background: rgba(85, 125, 145, 0.28);
+}
+
+.night-cloud::before,
+.night-cloud::after {
+  content: "";
+
+  position: absolute;
+
+  border-radius: 50%;
+
+  background: inherit;
+}
+
+.night-cloud::before {
+  width: 60px;
+  height: 60px;
+
+  left: 25px;
+  bottom: 4px;
+}
+
+.night-cloud::after {
+  width: 75px;
+  height: 75px;
+
+  right: 20px;
+  bottom: 4px;
+}
+
+.cloud-one {
+  top: 27%;
+  left: 5%;
+}
+
+.cloud-two {
+  top: 32%;
+  right: 4%;
+
+  transform: scale(0.7);
+
+  opacity: 0.5;
+}
+
+
+/* ========================================
+   MOUNTAINS
+======================================== */
+
+.night-hill {
+  position: absolute;
+
+  bottom: -80px;
+
+  border-radius: 50% 50% 0 0;
+}
+
+.night-hill-one {
+  width: 75%;
+  height: 420px;
+
+  left: -20%;
+
+  background: #123d3a;
+
+  transform: rotate(-5deg);
+}
+
+.night-hill-two {
+  width: 80%;
+  height: 370px;
+
+  right: -20%;
+
+  background: #0d302e;
+
+  transform: rotate(5deg);
+}
+
+
+/* ========================================
+   RIVER
+======================================== */
+
+.night-river {
+  position: absolute;
+
+  bottom: -100px;
+  left: 42%;
+
+  width: 230px;
+  height: 400px;
+
+  background:
+    linear-gradient(
+      180deg,
+      #27677a,
+      #153f55
+    );
+
+  clip-path: polygon(
+    42% 0%,
+    60% 0%,
+    75% 20%,
+    55% 40%,
+    70% 60%,
+    100% 100%,
+    0% 100%,
+    25% 65%,
+    45% 45%,
+    25% 20%
+  );
+
+  opacity: 0.75;
+}
+
+
+/* ========================================
+   TREES
+======================================== */
+
+.night-tree {
+  position: absolute;
+
+  bottom: 80px;
+}
+
+.night-tree-trunk {
+  width: 18px;
+  height: 95px;
+
+  margin: auto;
+
+  background: #241f1b;
+
+  border-radius: 5px;
+}
+
+.night-tree-top {
+  position: absolute;
+
+  width: 105px;
+  height: 105px;
+
+  left: 50%;
+  bottom: 60px;
+
+  transform: translateX(-50%);
+
+  border-radius: 50%;
+
+  background: #0d4937;
+
+  box-shadow:
+    30px 15px 0 #11553e,
+    -30px 20px 0 #0b402f;
+}
+
+.tree-one {
+  left: 8%;
+
+  transform: scale(0.9);
+}
+
+.tree-two {
+  right: 8%;
+
+  transform: scale(0.75);
+}
+
+
+/* ========================================
+   LEAVES
+======================================== */
+
+.night-leaf {
+  position: absolute;
+
+  font-size: 38px;
+
+  opacity: 0.5;
+
+  filter: brightness(0.7);
+}
+
+.leaf-one {
+  top: 30%;
+  left: 22%;
+
+  transform: rotate(-20deg);
+}
+
+.leaf-two {
+  top: 38%;
+  right: 20%;
+
+  transform: rotate(25deg);
+}
+
+
+/* ========================================
+   OVERLAY
+======================================== */
+
+.night-overlay {
+  position: absolute;
+
+  inset: 0;
+
+  z-index: 1;
+
+  background:
+    linear-gradient(
+      180deg,
+      rgba(3, 16, 30, 0.15),
+      rgba(3, 18, 20, 0.55)
+    );
+}
+
+
+/* ========================================
+   SIGNUP CONTAINER
+======================================== */
+
+.signup-container {
+  position: relative;
+
+  z-index: 2;
+
+  width: 100%;
+
+  display: flex;
+  justify-content: center;
+
+  padding: 25px;
+}
+
+
+/* ========================================
+   SIGNUP CARD
+======================================== */
+
+.signup-card {
+  width: 450px;
+
+  padding: 36px 42px;
+
+  border-radius: 22px;
+
+  background: rgba(255, 255, 255, 0.10);
+
+  border: 1px solid rgba(255, 255, 255, 0.20);
+
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+
+  box-shadow:
+    0 25px 70px rgba(0, 0, 0, 0.35);
+
+  color: white;
+}
+
+
+/* ========================================
+   LOGO
+======================================== */
+
+.signup-logo {
+  text-align: center;
+
+  font-size: 24px;
+
+  font-weight: 700;
+
+  margin-bottom: 18px;
+}
+
+.signup-logo span {
+  color: #b9ed8f;
+}
+
+
+/* ========================================
+   TEXT
+======================================== */
+
+.signup-subtitle {
+  text-align: center;
+
+  color: #c9e8d1;
+
+  font-size: 13px;
+
+  margin-bottom: 7px;
+}
+
+.signup-card h1 {
+  text-align: center;
+
+  font-size: 27px;
+
+  font-weight: 600;
+
+  margin: 0;
+}
+
+.signup-description {
+  max-width: 340px;
+
+  margin: 10px auto 23px;
+
+  text-align: center;
+
+  color: rgba(255, 255, 255, 0.62);
+
+  font-size: 13px;
+
+  line-height: 1.5;
+}
+
+
+/* ========================================
+   FORM
+======================================== */
+
+.signup-form {
+  display: flex;
+
+  flex-direction: column;
+
+  gap: 13px;
+}
+
+.input-group {
+  display: flex;
+
+  flex-direction: column;
+
+  gap: 6px;
+}
+
+.input-group label {
+  font-size: 12px;
+
+  color: rgba(255, 255, 255, 0.82);
+}
+
+.input-group input {
+  width: 100%;
+
+  height: 44px;
+
+  padding: 0 14px;
+
+  border-radius: 9px;
+
+  border: 1px solid rgba(255, 255, 255, 0.2);
+
+  outline: none;
+
+  background: rgba(255, 255, 255, 0.09);
+
+  color: white;
+
+  font-size: 13px;
+
+  transition: 0.2s ease;
+}
+
+.input-group input::placeholder {
+  color: rgba(255, 255, 255, 0.4);
+}
+
+.input-group input:focus {
+  border-color: #a9dc86;
+
+  background: rgba(255, 255, 255, 0.14);
+
+  box-shadow:
+    0 0 0 3px rgba(169, 220, 134, 0.1);
+}
+
+
+/* ========================================
+   TERMS
+======================================== */
+
+.terms-checkbox {
+  display: flex;
+
+  align-items: flex-start;
+
+  gap: 8px;
+
+  margin-top: 2px;
+
+  color: rgba(255, 255, 255, 0.6);
+
+  font-size: 11px;
+
+  line-height: 1.5;
+
+  cursor: pointer;
+}
+
+.terms-checkbox input {
+  margin-top: 2px;
+
+  accent-color: #7db861;
+}
+
+.terms-checkbox button {
+  border: none;
+
+  background: none;
+
+  color: #bce99e;
+
+  padding: 0;
+
+  cursor: pointer;
+}
+
+
+/* ========================================
+   SIGNUP BUTTON
+======================================== */
+
+.signup-submit {
+  height: 47px;
+
+  margin-top: 3px;
+
+  border: none;
+
+  border-radius: 9px;
+
+  background: #d8edb1;
+
+  color: #1d4027;
+
+  font-size: 13px;
+
+  font-weight: 700;
+
+  cursor: pointer;
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: center;
+
+  gap: 9px;
+
+  transition: 0.2s ease;
+}
+
+.signup-submit:hover {
+  background: #c5e69a;
+
+  transform: translateY(-1px);
+
+  box-shadow:
+    0 8px 25px rgba(0, 0, 0, 0.2);
+}
+
+.signup-submit span {
+  font-size: 17px;
+}
+
+
+/* ========================================
+   LOGIN LINK
+======================================== */
+
+.login-text {
+  text-align: center;
+
+  margin-top: 19px;
+
+  color: rgba(255, 255, 255, 0.55);
+
+  font-size: 12px;
+}
+
+.login-link {
+  border: none;
+
+  background: none;
+
+  color: #bde99f;
+
+  font-weight: 600;
+
+  margin-left: 5px;
+
+  cursor: pointer;
+}
+
+.login-link:hover {
+  color: white;
+}
+
+
+/* ========================================
+   MOBILE
+======================================== */
+
+@media (max-width: 600px) {
+
+  .signup-container {
+    padding: 18px;
+  }
+
+  .signup-card {
+    padding: 30px 24px;
+  }
+
+  .signup-card h1 {
+    font-size: 23px;
+  }
+
+  .moon {
+    width: 90px;
+    height: 90px;
+
+    right: 5%;
+  }
+
+  .night-river {
+    left: 35%;
+  }
+
+  .tree-one {
+    left: -8%;
+  }
+
+  .tree-two {
+    right: -8%;
+  }
+}
+
+/* ALERT MESSAGES */
+.auth-alert {
+  padding: 12px 16px;
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: 500;
+  margin-bottom: 20px;
+  line-height: 1.4;
+}
+
+.alert-error {
+  background: #fdf2f2;
+  border: 1px solid #f8b4b4;
+  color: #9b2c2c;
+}
+
+.alert-success {
+  background: #edf7ed;
+  border: 1px solid #a3d9a5;
+  color: #1e5631;
+}

@@ -1,0 +1,362 @@
+.topics-page {
+  min-height: 100vh;
+  font-family: "Inter", sans-serif;
+  color: #17352b;
+  background: #f5f8f2;
+  overflow: hidden;
+}
+
+/* NAVBAR */
+.navbar {
+  height: 70px;
+  width: 100%;
+  padding: 0 7%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: fixed;
+  top: 0;
+  z-index: 50;
+  background: rgba(255, 255, 255, 0.15);
+  backdrop-filter: blur(8px);
+}
+
+.logo {
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+  color: white;
+}
+
+.logo span {
+  font-weight: 400;
+  color: #d9f2d0;
+}
+
+/* HERO SECTION */
+.hero {
+  min-height: 100vh;
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  background: linear-gradient(
+    180deg,
+    #82c5d8 0%,
+    #a9d7d4 45%,
+    #dce9d2 72%,
+    #6c9c60 100%
+  );
+  overflow: hidden;
+}
+
+.hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    circle at 75% 20%,
+    rgba(255, 255, 255, 0.55),
+    transparent 25%
+  );
+  pointer-events: none;
+}
+
+.hero-content {
+  position: relative;
+  z-index: 10;
+  width: 100%;
+  max-width: 850px;
+  padding: 95px 20px 60px;
+  color: white;
+}
+
+.ai-badge {
+  display: inline-block;
+  padding: 7px 16px;
+  margin-bottom: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  border-radius: 30px;
+  background: rgba(255, 255, 255, 0.12);
+  font-size: 12px;
+  backdrop-filter: blur(8px);
+}
+
+/* TOPICS CONTAINER */
+.topics-container {
+  width: 100%;
+  padding: 35px;
+  background: rgba(255, 255, 255, 0.94);
+  color: #17352b;
+  border-radius: 24px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.18);
+  text-align: left;
+  backdrop-filter: blur(12px);
+  animation: fadeIn 0.3s ease-out;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.topics-header {
+  margin-bottom: 25px;
+  border-bottom: 1px solid #e4efe0;
+  padding-bottom: 20px;
+}
+
+.topics-header h1 {
+  font-size: 28px;
+  font-weight: 700;
+  color: #24533e;
+  margin-bottom: 6px;
+}
+
+.topics-header p {
+  font-size: 14px;
+  color: #5c7b56;
+}
+
+/* FILTER BAR */
+.topics-filter-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-bottom: 25px;
+}
+
+.search-input-box {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #ffffff;
+  border: 1.5px solid #d4e3cf;
+  border-radius: 14px;
+  padding: 10px 16px;
+}
+
+.search-icon {
+  font-size: 16px;
+}
+
+.search-input-box input {
+  width: 100%;
+  border: none;
+  outline: none;
+  font-size: 14px;
+  color: #17352b;
+}
+
+.category-pills {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.pill-btn {
+  padding: 8px 16px;
+  border-radius: 20px;
+  border: 1px solid #cbdac5;
+  background: #ffffff;
+  color: #5c7b56;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.pill-btn:hover {
+  background: #e8f0e4;
+}
+
+.pill-btn.active {
+  background: #24533e;
+  color: #ffffff;
+  border-color: #24533e;
+  box-shadow: 0 4px 10px rgba(36, 83, 62, 0.15);
+}
+
+/* CATALOG GRID */
+.catalog-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+}
+
+.catalog-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 20px;
+  background: #ffffff;
+  border: 1px solid #e2ece0;
+  border-radius: 18px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
+  transition: all 0.2s ease;
+}
+
+.catalog-card:hover {
+  border-color: #548451;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(36, 83, 62, 0.1);
+}
+
+.catalog-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.catalog-icon {
+  font-size: 28px;
+}
+
+.catalog-difficulty {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  background: #e8f2e4;
+  color: #24533e;
+  padding: 3px 10px;
+  border-radius: 12px;
+}
+
+.catalog-title {
+  font-size: 18px;
+  font-weight: 700;
+  color: #24533e;
+  margin-bottom: 6px;
+}
+
+.catalog-desc {
+  font-size: 13px;
+  color: #5c7b56;
+  line-height: 1.45;
+  margin-bottom: 14px;
+}
+
+.catalog-tags {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+
+.tag-chip {
+  font-size: 11px;
+  font-weight: 600;
+  color: #71906b;
+  background: #f4f8f3;
+  padding: 2px 8px;
+  border-radius: 8px;
+}
+
+.catalog-card-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-top: 1px solid #f0f6ee;
+  padding-top: 12px;
+}
+
+.questions-count-badge {
+  font-size: 12px;
+  font-weight: 600;
+  color: #17352b;
+}
+
+.start-catalog-btn {
+  padding: 8px 16px !important;
+  font-size: 12px !important;
+  border-radius: 10px !important;
+}
+
+.empty-catalog-box {
+  text-align: center;
+  padding: 40px 20px;
+  background: #f9fcf8;
+  border: 1px dashed #cbdac5;
+  border-radius: 16px;
+  color: #71906b;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+/* NATURE DECORATION */
+.nature-decoration {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.sun {
+  position: absolute;
+  width: 170px;
+  height: 170px;
+  right: 10%;
+  top: 18%;
+  border-radius: 50%;
+  background: rgba(255, 243, 188, 0.55);
+  filter: blur(2px);
+}
+
+.hill {
+  position: absolute;
+  bottom: -120px;
+  width: 80%;
+  height: 280px;
+  border-radius: 50% 50% 0 0;
+}
+
+.hill-one {
+  left: -15%;
+  background: #548451;
+  transform: rotate(5deg);
+}
+
+.hill-two {
+  right: -15%;
+  background: #709c62;
+  transform: rotate(-5deg);
+}
+
+.leaf {
+  position: absolute;
+  font-size: 60px;
+  opacity: 0.7;
+}
+
+.leaf-one {
+  bottom: 55px;
+  left: 8%;
+  transform: rotate(-25deg);
+}
+
+.leaf-two {
+  bottom: 70px;
+  right: 10%;
+  transform: rotate(25deg);
+}
+
+/* RESPONSIVE */
+@media (max-width: 700px) {
+  .topics-container {
+    padding: 24px 18px;
+  }
+  .catalog-grid {
+    grid-template-columns: 1fr;
+  }
+}
