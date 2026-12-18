@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import "./Signup.css";
 
@@ -13,6 +13,15 @@ const Signup = () => {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
   const [loading, setLoading] = useState(false);
+  const redirectTimerRef = useRef(null);
+
+  useEffect(() => {
+    return () => {
+      if (redirectTimerRef.current) {
+        clearTimeout(redirectTimerRef.current);
+      }
+    };
+  }, []);
 
   const handleSignup = async (e) => {
     e.preventDefault();
@@ -59,10 +68,10 @@ const Signup = () => {
       }
 
       setSuccess("Account created successfully! Redirecting...");
-      setTimeout(() => {
+      redirectTimerRef.current = setTimeout(() => {
         navigate("/dashboard");
       }, 1000);
-    } catch (err) {
+    } catch {
       setError("Could not connect to authentication server.");
     } finally {
       setLoading(false);

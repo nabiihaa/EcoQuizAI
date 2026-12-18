@@ -116,9 +116,13 @@ const Topics = () => {
     return matchesCategory && matchesSearch;
   });
 
-  const handleStartQuiz = (topicName) => {
+  const handleStartQuiz = (topic) => {
     navigate("/quiz", {
-      state: { topic: topicName },
+      state: {
+        topic: topic.name,
+        difficulty: topic.difficulty.toLowerCase(),
+        questionCount: topic.questionsCount,
+      },
     });
   };
 
@@ -206,7 +210,7 @@ const Topics = () => {
                       </span>
                       <button
                         className="generate-btn start-catalog-btn"
-                        onClick={() => handleStartQuiz(topic.name)}
+                        onClick={() => handleStartQuiz(topic)}
                       >
                         Start Quiz →
                       </button>

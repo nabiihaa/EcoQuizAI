@@ -143,22 +143,24 @@ Return ONLY a valid JSON object matching this schema:
         raw_questions = parsed.get("questions", [])
         formatted_questions = []
 
-        for idx, item in enumerate(raw_questions):
-            q_text = item.get("question", "")
-            subtopic = item.get("subtopic", "General Knowledge")
-            options = list(item.get("options", []))
+        for item in raw_questions:
+            q_text = (item.get("question") or "").strip()
+            subtopic = item.get("subtopic") or "General Knowledge"
+            options = list(item.get("options") or [])
+            if not q_text or not options:
+                continue
 
             # Handle possible key naming variations from LLM output
-            correct = item.get("correctAnswer") or item.get("answer") or (options[0] if options else "")
+            correct = item.get("correctAnswer") or item.get("answer") or options[0]
             explanation = item.get("explanation") or "Educational summary."
 
             # Ensure correct answer is in options, then shuffle so answer position isn't predictable
-            if correct not in options and options:
+            if correct not in options:
                 options[0] = correct
             random.shuffle(options)
 
             formatted_questions.append(Question(
-                id=idx + 1,
+                id=len(formatted_questions) + 1,
                 question=q_text,
                 subtopic=subtopic,
                 options=options,
@@ -167,8 +169,8 @@ Return ONLY a valid JSON object matching this schema:
             ))
 
         return QuizResponse(
-            topic=parsed.get("topic", topic),
-            difficulty=parsed.get("difficulty", difficulty),
-            target_audience=parsed.get("target_audience", audience_key),
+            topic=parsed.get("topic") or topic,
+            difficulty=parsed.get("difficulty") or difficulty,
+            target_audience=parsed.get("target_audience") or audience_key,
             questions=formatted_questions[:question_count]
         )
