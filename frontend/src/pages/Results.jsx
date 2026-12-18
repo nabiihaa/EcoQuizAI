@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import "./Results.css";
 
@@ -6,43 +6,49 @@ const Results = () => {
   const navigate = useNavigate();
   const location = useLocation();
 
-  const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const hasQuizState = Boolean(location.state);
+  const isLoggedIn = Boolean(localStorage.getItem("token"));
+  const savedResultRef = useRef(false);
 
   const {
     topic = "Water Conservation",
     score = 4,
     total = 5,
-    percentage = Math.round((score / total) * 100),
     questions = [],
     userAnswers = {},
   } = location.state || {};
 
+  const percentage =
+    location.state?.percentage ?? (total > 0 ? Math.round((score / total) * 100) : 0);
+
   useEffect(() => {
     const token = localStorage.getItem("token");
-    if (token) {
-      setIsLoggedIn(true);
-      async function autoSaveResult() {
-        try {
-          await fetch("/api/history/save", {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              Authorization: `Bearer ${token}`,
-            },
-            body: JSON.stringify({
-              topic,
-              score,
-              total,
-              percentage,
-            }),
-          });
-        } catch (err) {
-          console.error("Failed to auto-save quiz result:", err);
-        }
-      }
-      autoSaveResult();
+    if (!token || !hasQuizState || total <= 0 || savedResultRef.current) {
+      return;
     }
-  }, [topic, score, total, percentage]);
+
+    savedResultRef.current = true;
+    async function autoSaveResult() {
+      try {
+        await fetch("/api/history/save", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({
+            topic,
+            score,
+            total,
+            percentage,
+          }),
+        });
+      } catch (err) {
+        console.error("Failed to auto-save quiz result:", err);
+      }
+    }
+    autoSaveResult();
+  }, [hasQuizState, topic, score, total, percentage]);
 
   // Positive message based on percentage
   const getPositiveMessage = (pct) => {
@@ -53,11 +59,13 @@ const Results = () => {
     return "Keep growing! 🌱";
   };
 
-  // Identify incorrect answers
-  const missedQuestions = questions.filter((q, idx) => {
-    const selected = userAnswers[idx];
-    return selected !== q.correctAnswer;
-  });
+  // Identify incorrect answers while preserving original question indices
+  const missedQuestions = questions
+    .map((q, idx) => ({ ...q, originalIndex: idx }))
+    .filter((q) => {
+      const selected = userAnswers[q.originalIndex];
+      return selected !== q.correctAnswer;
+    });
 
   // Generate subtopic performance breakdown
   const calculatePerformance = () => {
@@ -167,8 +175,7 @@ const Results = () => {
                 </h3>
                 <div className="missed-list">
                   {missedQuestions.map((q) => {
-                    const qIndex = questions.findIndex((item) => item.id === q.id);
-                    const actualIndex = qIndex >= 0 ? qIndex : q.id - 1;
+                    const actualIndex = q.originalIndex;
                     const userSelected = userAnswers[actualIndex] || "No answer selected";
                     return (
                       <div className="missed-item" key={q.id || actualIndex}>

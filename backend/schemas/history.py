@@ -2,10 +2,10 @@ from pydantic import BaseModel, Field
 from typing import List, Optional
 
 class SaveResultRequest(BaseModel):
-    topic: str
-    score: int
-    total: int
-    percentage: int
+    topic: str = Field(..., min_length=1)
+    score: int = Field(..., ge=0)
+    total: int = Field(..., ge=1)
+    percentage: int = Field(..., ge=0, le=100)
 
 class QuizHistoryItem(BaseModel):
     id: str

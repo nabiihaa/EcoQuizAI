@@ -4,7 +4,7 @@ from typing import List, Optional
 class QuizRequest(BaseModel):
     topic: str = Field(default="Water Conservation", description="Environmental topic name")
     difficulty: str = Field(default="beginner", description="Difficulty level: beginner, intermediate, advanced")
-    question_count: int = Field(default=5, description="Number of questions (5, 10, 15, 20)")
+    question_count: int = Field(default=5, ge=1, le=20, description="Number of questions (5, 10, 15, 20)")
     learning_goal: Optional[str] = Field(default="Sustainability", description="Learning goal permanently focused on Sustainability")
     target_audience: Optional[str] = Field(default="teens", description="Target age group: kids (8-12), teens (13-16), adults (16+)")
 
