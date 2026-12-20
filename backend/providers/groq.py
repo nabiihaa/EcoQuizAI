@@ -1,13 +1,8 @@
-import json
 import random
-import logging
-from groq import Groq
+
 from providers.base import BaseAIProvider
 from schemas.quiz import QuizResponse, Question
-from utils.groq_client import get_groq_api_key, GROQ_TEXT_MODELS, is_auth_error
-from utils.validation import AIConfigurationError
-
-logger = logging.getLogger(__name__)
+from utils.groq_client import GROQ_TEXT_MODELS, request_groq_json
 
 AUDIENCE_GUIDELINES = {
     "kids": (
@@ -41,14 +36,6 @@ AUDIENCE_GUIDELINES = {
 
 class GroqProvider(BaseAIProvider):
     def generate_quiz(self, topic: str, difficulty: str = "beginner", question_count: int = 5, learning_goal: str = "General Awareness", target_audience: str = "teens") -> QuizResponse:
-        api_key = get_groq_api_key()
-        if not api_key:
-            raise AIConfigurationError(
-                "Groq API key is missing or still set to placeholder in backend/.env. Please add a valid GROQ_API_KEY."
-            )
-
-        client = Groq(api_key=api_key)
-
         audience_key = (target_audience or "teens").lower().strip()
         audience_rules = AUDIENCE_GUIDELINES.get(audience_key, AUDIENCE_GUIDELINES["teens"])
 
@@ -91,64 +78,42 @@ Return ONLY a valid JSON object matching this schema:
 }}
 """
 
-        raw_text = None
-        last_exception = None
+        return request_groq_json(
+            GROQ_TEXT_MODELS,
+            [
+                {
+                    "role": "system",
+                    "content": "You are an AI assistant that generates dynamic structured quiz JSON for an environmental learning app. Output strictly valid JSON.",
+                },
+                {"role": "user", "content": prompt},
+            ],
+            lambda data: self._parse_quiz(data, topic, difficulty, question_count, audience_key),
+            temperature=0.7,
+            timeout=20.0,
+        )
 
-        # Try available Groq models in sequence
-        for model_name in GROQ_TEXT_MODELS:
-            try:
-                logger.info(f"Calling Groq API with model: {model_name} for topic '{topic}' ({question_count} questions, audience={audience_key})")
-                response = client.chat.completions.create(
-                    model=model_name,
-                    messages=[
-                        {
-                            "role": "system",
-                            "content": "You are an AI assistant that generates dynamic structured quiz JSON for an environmental learning app. Output strictly valid JSON."
-                        },
-                        {
-                            "role": "user",
-                            "content": prompt
-                        }
-                    ],
-                    response_format={"type": "json_object"},
-                    temperature=0.7
-                )
-                raw_text = response.choices[0].message.content
-                if raw_text:
-                    logger.info(f"Groq API succeeded using model {model_name}")
-                    break
-            except Exception as err:
-                if is_auth_error(err):
-                    raise AIConfigurationError(
-                        "Your GROQ_API_KEY in backend/.env was rejected (401 Invalid API Key). Please update it with a valid Groq key."
-                    ) from err
-                logger.warning(f"Groq model {model_name} failed: {err}")
-                last_exception = err
+    @staticmethod
+    def _parse_quiz(parsed: dict, topic: str, difficulty: str, question_count: int, audience_key: str) -> QuizResponse:
+        raw_questions = parsed.get("questions")
+        if not isinstance(raw_questions, list):
+            raise ValueError("Expected a list of questions")
 
-        if not raw_text:
-            raise RuntimeError(f"Groq API request failed across all models. Last error: {last_exception}")
-
-        # Clean JSON markdown if present
-        raw_text = raw_text.strip()
-        if raw_text.startswith("```json"):
-            raw_text = raw_text[7:]
-        if raw_text.startswith("```"):
-            raw_text = raw_text[3:]
-        if raw_text.endswith("```"):
-            raw_text = raw_text[:-3]
-
-        parsed = json.loads(raw_text.strip())
-
-        # Normalize and validate question attributes
-        raw_questions = parsed.get("questions", [])
         formatted_questions = []
 
         for item in raw_questions:
-            q_text = (item.get("question") or "").strip()
-            subtopic = item.get("subtopic") or "General Knowledge"
-            options = list(item.get("options") or [])
-            if not q_text or not options:
+            if not isinstance(item, dict):
                 continue
+
+            q_text = item.get("question")
+            raw_options = item.get("options")
+            if not isinstance(q_text, str) or not q_text.strip():
+                continue
+            if not isinstance(raw_options, list) or len(raw_options) != 4:
+                continue
+            if any(not isinstance(option, str) or not option.strip() for option in raw_options):
+                continue
+            options = raw_options.copy()
+            subtopic = item.get("subtopic") or "General Knowledge"
 
             # Handle possible key naming variations from LLM output
             correct = item.get("correctAnswer") or item.get("answer") or options[0]
@@ -161,16 +126,22 @@ Return ONLY a valid JSON object matching this schema:
 
             formatted_questions.append(Question(
                 id=len(formatted_questions) + 1,
-                question=q_text,
+                question=q_text.strip(),
                 subtopic=subtopic,
                 options=options,
                 correctAnswer=correct,
                 explanation=explanation
             ))
 
+            if len(formatted_questions) == question_count:
+                break
+
+        if len(formatted_questions) < question_count:
+            raise ValueError("Quiz has fewer usable questions than requested")
+
         return QuizResponse(
             topic=parsed.get("topic") or topic,
             difficulty=parsed.get("difficulty") or difficulty,
             target_audience=parsed.get("target_audience") or audience_key,
-            questions=formatted_questions[:question_count]
+            questions=formatted_questions
         )
