@@ -101,6 +101,9 @@ class TestEcoQuizAPI(unittest.TestCase):
         self.assertIn(unauth.status_code, (401, 403))
 
     def test_register_rejects_invalid_email_and_weak_password(self):
+        whitespace_name = self._register_user(name="  ", email="valid@example.com")
+        self.assertEqual(whitespace_name.status_code, 400)
+
         bad_email = self._register_user(email="xy#@gmail.com")
         self.assertEqual(bad_email.status_code, 400)
 
@@ -158,6 +161,12 @@ class TestEcoQuizAPI(unittest.TestCase):
         )
         self.assertEqual(res.status_code, 400)
 
+        bad_count = self.client.post(
+            "/api/quiz/generate",
+            json={"topic": "Water Conservation", "question_count": 25},
+        )
+        self.assertEqual(bad_count.status_code, 422)
+
     def test_history_save_and_dashboard_stats(self):
         reg = self._register_user()
         token = reg.json()["access_token"]
@@ -169,11 +178,19 @@ class TestEcoQuizAPI(unittest.TestCase):
         self.assertEqual(blank.json()["quizzes_taken"], 0)
         self.assertIsNone(blank.json()["strongest_topic"])
 
-        # Save two quiz results
+        # Reject out-of-range result bounds
+        bad_pct = self.client.post(
+            "/api/history/save",
+            headers=headers,
+            json={"topic": "Water Conservation", "score": 5, "total": 5, "percentage": 150},
+        )
+        self.assertEqual(bad_pct.status_code, 422)
+
+        # Save two quiz results (lowercase topic tests case-insensitive badge matching)
         r1 = self.client.post(
             "/api/history/save",
             headers=headers,
-            json={"topic": "Water Conservation", "score": 5, "total": 5, "percentage": 100},
+            json={"topic": "water conservation", "score": 5, "total": 5, "percentage": 100},
         )
         self.assertEqual(r1.status_code, 201)
 
@@ -190,7 +207,7 @@ class TestEcoQuizAPI(unittest.TestCase):
         self.assertEqual(stats["quizzes_taken"], 2)
         self.assertEqual(stats["average_score"], 80)
         self.assertEqual(stats["topics_explored"], 2)
-        self.assertEqual(stats["strongest_topic"]["topic"], "Water Conservation")
+        self.assertEqual(stats["strongest_topic"]["topic"], "water conservation")
         self.assertEqual(stats["weakest_topic"]["topic"], "Climate Change")
 
         unlocked = {b["id"] for b in stats["badges"] if b["unlocked"]}

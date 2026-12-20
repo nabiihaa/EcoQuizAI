@@ -1,15 +1,18 @@
-import os
 import sys
-import types
 import unittest
 from datetime import timedelta
 from pathlib import Path
-from unittest.mock import MagicMock, patch
+from unittest.mock import patch
+
+import httpx
+from groq import Groq
 
 BACKEND_DIR = Path(__file__).resolve().parent.parent
 if str(BACKEND_DIR) not in sys.path:
     sys.path.insert(0, str(BACKEND_DIR))
 
+from utils import groq_client
+from utils.groq_client import AIConfigurationError, AIUnavailableError
 from utils.security import (
     create_access_token,
     decode_access_token,
@@ -17,12 +20,28 @@ from utils.security import (
     verify_password,
 )
 from utils.validation import (
-    AIConfigurationError,
     _check_gibberish,
     validate_email_format,
     validate_environmental_topic,
     validate_password_strength,
 )
+
+
+def _mock_groq_transport(*outcomes):
+    calls = []
+
+    def respond(request):
+        idx = len(calls)
+        calls.append(request)
+        outcome = outcomes[min(idx, len(outcomes) - 1)]
+        if isinstance(outcome, Exception):
+            raise outcome
+        return outcome
+
+    def factory(**kwargs):
+        return Groq(**kwargs, http_client=httpx.Client(transport=httpx.MockTransport(respond)))
+
+    return patch.object(groq_client, "Groq", side_effect=factory)
 
 
 class TestEmailValidation(unittest.TestCase):
@@ -116,70 +135,47 @@ class TestTopicValidation(unittest.TestCase):
                 valid, _ = validate_environmental_topic(topic)
                 self.assertTrue(valid)
 
-    @patch("utils.groq_client.get_groq_api_key", return_value="")
+    @patch.object(groq_client, "get_groq_api_key", return_value="")
     def test_missing_api_key_raises_config_error(self, _mock_key):
         with self.assertRaises(AIConfigurationError):
             validate_environmental_topic("electric vehicles")
 
-    @patch("utils.groq_client.get_groq_api_key", return_value="fake-groq-key")
+    @patch.object(groq_client, "get_groq_api_key", return_value="fake-groq-key")
     def test_groq_valid_topic_accepted(self, _mock_key):
-        fake_response = MagicMock()
-        fake_response.choices = [
-            MagicMock(message=MagicMock(content='{"is_valid": true, "reason": "Related to clean transit."}'))
-        ]
-        fake_client = MagicMock()
-        fake_client.chat.completions.create.return_value = fake_response
-
-        fake_groq_mod = types.ModuleType("groq")
-        fake_groq_mod.Groq = MagicMock(return_value=fake_client)
-
-        with patch.dict(sys.modules, {"groq": fake_groq_mod}):
+        ok_resp = httpx.Response(
+            200,
+            json={"choices": [{"message": {"content": '{"is_valid": true, "reason": "Related to clean transit."}'}}]},
+        )
+        with _mock_groq_transport(ok_resp):
             valid, reason = validate_environmental_topic("electric vehicles")
         self.assertTrue(valid)
         self.assertIn("Valid", reason)
 
-    @patch("utils.groq_client.get_groq_api_key", return_value="fake-groq-key")
+    @patch.object(groq_client, "get_groq_api_key", return_value="fake-groq-key")
     def test_groq_off_topic_rejected(self, _mock_key):
-        fake_response = MagicMock()
-        fake_response.choices = [
-            MagicMock(message=MagicMock(content='{"is_valid": false, "reason": "Unrelated to sustainability."}'))
-        ]
-        fake_client = MagicMock()
-        fake_client.chat.completions.create.return_value = fake_response
-
-        fake_groq_mod = types.ModuleType("groq")
-        fake_groq_mod.Groq = MagicMock(return_value=fake_client)
-
-        with patch.dict(sys.modules, {"groq": fake_groq_mod}):
+        bad_resp = httpx.Response(
+            200,
+            json={"choices": [{"message": {"content": '{"is_valid": false, "reason": "Unrelated to sustainability."}'}}]},
+        )
+        with _mock_groq_transport(bad_resp):
             valid, reason = validate_environmental_topic("video game cheats")
         self.assertFalse(valid)
         self.assertIn("Unrelated", reason)
 
-    @patch("utils.groq_client.get_groq_api_key", return_value="bad-key")
+    @patch.object(groq_client, "get_groq_api_key", return_value="bad-key")
     def test_groq_401_raises_config_error(self, _mock_key):
-        fake_client = MagicMock()
-        fake_client.chat.completions.create.side_effect = RuntimeError("Error code: 401 - invalid_api_key")
-
-        fake_groq_mod = types.ModuleType("groq")
-        fake_groq_mod.Groq = MagicMock(return_value=fake_client)
-
-        with patch.dict(sys.modules, {"groq": fake_groq_mod}):
+        err_resp = httpx.Response(401, json={"error": {"message": "invalid_api_key"}})
+        with _mock_groq_transport(err_resp):
             with self.assertRaises(AIConfigurationError):
                 validate_environmental_topic("solar panels")
 
-    @patch("utils.groq_client.get_groq_api_key", return_value="fake-groq-key")
+    @patch.object(groq_client, "get_groq_api_key", return_value="fake-groq-key")
     def test_transient_outage_uses_fallback_eco_words(self, _mock_key):
-        fake_client = MagicMock()
-        fake_client.chat.completions.create.side_effect = TimeoutError("network timeout")
-
-        fake_groq_mod = types.ModuleType("groq")
-        fake_groq_mod.Groq = MagicMock(return_value=fake_client)
-
-        with patch.dict(sys.modules, {"groq": fake_groq_mod}):
+        with _mock_groq_transport(httpx.ConnectError("network timeout")):
             valid, _ = validate_environmental_topic("solar panels")
             self.assertTrue(valid)
 
-            with self.assertRaises(RuntimeError):
+            with self.assertRaises(AIUnavailableError):
                 validate_environmental_topic("video game cheats")
 
 
