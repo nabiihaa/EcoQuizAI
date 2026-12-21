@@ -47,7 +47,7 @@ async function answerQuiz(page, questions, missedIndex = -1) {
 }
 
 test("a learner signs up, reviews a missed answer, and sees saved history after login", async ({ page }, testInfo) => {
-  const email = `sam.${testInfo.parallelIndex}.${testInfo.repeatEachIndex}.${testInfo.retry}@example.com`;
+  const email = `sam.${testInfo.project.name}.${testInfo.repeatEachIndex}.${testInfo.retry}@example.com`;
   await page.goto("/");
   await page.getByRole("button", { name: "Sign Up", exact: true }).click();
   await page.getByLabel("Full Name").fill(learnerName);

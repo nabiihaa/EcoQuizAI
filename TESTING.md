@@ -8,7 +8,7 @@ The local run used macOS 27.3 on arm64, Python 3.14.7, Node.js 26.13.1, Vite 8.3
 | --- | --- | --- |
 | Backend unit and API tests | `python -m tests.run` from `backend/` | **34 passed** in 1.47 seconds |
 | Production build | `npm run build` from `frontend/` | **Passed**, 1,926 modules transformed |
-| Desktop and mobile browser tests | `npm run test:e2e` from `frontend/` | **10 passed** in 13.3 seconds, five per profile |
+| Desktop and mobile browser tests | `npm run test:e2e -- --workers=1` from `frontend/` | **10 passed** in 22.7 seconds, five per profile |
 | Frontend lint | `npm run lint` from `frontend/` | **Passed** |
 
 ### Backend outcomes
@@ -22,6 +22,8 @@ The local run used macOS 27.3 on arm64, Python 3.14.7, Node.js 26.13.1, Vite 8.3
 ### Browser outcomes
 
 Each [Playwright scenario](frontend/tests/e2e/quiz.spec.js) passed in Desktop Chrome and Pixel 7 emulation using Chromium.
+
+The first GitHub Actions run exposed a duplicate test account when the browser projects shared a worker. The signup fixture now uses a separate email for each browser project. The local run above uses one worker to check that setup.
 
 | Scenario | Verified outcome |
 | --- | --- |
