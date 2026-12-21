@@ -1,16 +1,45 @@
-# React + Vite
+# EcoQuizAI frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+The React single-page app for EcoQuizAI, built with Vite.
 
-Currently, two official plugins are available:
+## Scripts
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+| Command | What it does |
+|---|---|
+| `npm ci` | Install the exact locked dependencies |
+| `npm run dev` | Start the dev server at <http://localhost:5173> |
+| `npm run build` | Build for production into `dist/` |
+| `npm run preview` | Serve the production build locally |
+| `npm run lint` | Run ESLint |
+| `npm run test:e2e` | Build, then run the Playwright tests in desktop and mobile Chromium |
 
-## React Compiler
+The backend must be running on port 8000. During development, `vite.config.js` proxies every `/api/*` request to `http://localhost:8000`, so the frontend always calls relative URLs such as `/api/quiz/generate`. Set `ECOQUIZ_API_PROXY_TARGET` to send them to a different backend.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Layout
 
-## Expanding the ESLint configuration
+```text
+src/
+├── App.jsx              # Routes, all wrapped in <Sidebar>
+├── main.jsx             # React entry point
+├── components/
+│   └── Sidebar.jsx      # Navigation: Dashboard, Explore Topics, Create Quiz, Surprise Me
+├── pages/
+│   ├── Landing.jsx      # Home page, entry for guests and sign-in
+│   ├── Login.jsx        # POST /api/auth/login
+│   ├── Signup.jsx       # POST /api/auth/register
+│   ├── Dashboard.jsx    # GET /api/history/dashboard (signed in only)
+│   ├── Topics.jsx       # Catalogue of preset topics
+│   ├── CreateQuiz.jsx   # Custom topic, audience, difficulty and length
+│   ├── Random.jsx       # "Surprise Me" random topic
+│   ├── Quiz.jsx         # Generates and runs the quiz
+│   └── Results.jsx      # Score, review, auto-save for signed-in users
+├── services/
+│   ├── api.js           # validateTopic() and fetchQuiz()
+│   └── session.js       # readStoredUser() for the signed-in user
+└── data/
+    └── mockQuizzes.js   # Template questions (not used by the main flow)
+```
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+Browser tests live in `tests/e2e/` and are configured in `playwright.config.js`.
+
+See [docs/frontend.md](../docs/frontend.md) for the page flow, how quiz settings pass between pages, and how login state is stored.
