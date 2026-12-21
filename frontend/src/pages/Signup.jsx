@@ -146,7 +146,7 @@ const Signup = () => {
           <p className="signup-subtitle">Start your journey</p>
           <h1>Create your account</h1>
           <p className="signup-description">
-            Join EcoQuizAI and start learning about our planet and sustainability.
+            Join EcoQuiz AI and discover something new about our planet.
           </p>
 
           {/* Feedback messages */}
