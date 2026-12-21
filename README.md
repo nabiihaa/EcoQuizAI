@@ -1,120 +1,142 @@
-# 🌱 EcoQuizAI — Environmental Sustainability Quiz Generator
+# EcoQuizAI
 
-EcoQuizAI is an AI-powered interactive assessment and learning platform designed to promote environmental literacy and sustainability awareness. Leveraging the high-speed **Groq API** (`openai/gpt-oss-120b`), the platform dynamically generates real-time, non-repetitive multiple-choice quizzes across various sustainability domains with intelligent topic validation, secure JWT authentication, and personalized progress tracking.
+EcoQuizAI is an environmental learning app that generates multiple-choice quizzes on topics such as water conservation, climate change, and biodiversity. Learners can pick a topic from the catalog, try a surprise quiz, or configure a quiz for a specific age group and difficulty. The results screen shows a score, missed answers, and explanations. Signed-in learners can revisit their history, see topic-level results, and earn badges.
 
----
+## Run locally
 
-## ✨ Features
+Use Python 3.14 and Node.js 24 with npm to match CI. Run these commands from the repository root in two terminals.
 
-- **Dynamic GenAI Question Synthesis**: Eliminates static question sets by generating contextually relevant questions on demand via Groq.
-- **Smart Topic Screening & Validation**: Filters out gibberish, nonsense words, and off-topic requests to ensure every quiz remains strictly focused on environmental topics and sustainability.
-- **Locked Sustainability Focus**: Aligns all quizzes to environmental core goals.
-- **Interactive Quiz Interface**: Step-by-step answering enforcement with immediate review, displaying correct answers and rationale for missed questions.
-- **Personalized Learner Dashboard**: Tracks total quizzes taken, average scores, topics explored, achievement badges, and identifies strongest/weakest topics with graceful blank states for new users.
-- **JWT Authentication & Security**: Secure registration, email regex validation, strong password enforcement, and encrypted password storage with `bcrypt`.
-- **Clean Responsive UI**: Eco-themed sidebar layout and responsive animations built with React.
+**Backend**
 
----
-
-## 🛠️ Tech Stack
-
-- **Frontend**: React.js, Vite, Lucide-React, CSS3
-- **Backend**: FastAPI (Python), Uvicorn, Pydantic
-- **AI Engine**: Groq Cloud API (`openai/gpt-oss-120b`)
-- **Authentication**: JWT (JSON Web Tokens), Passlib (Bcrypt)
-- **Database**: SQLite3
-
----
-
-## 🚀 Getting Started
-
-### 1. Prerequisites
-- **Node.js** (v18+) & **npm**
-- **Python** (v3.10+)
-- A valid **Groq API Key** (from [console.groq.com](https://console.groq.com))
-
----
-
-### 2. Backend Setup
-
-1. Open a terminal and navigate to the `backend/` folder:
-   ```bash
-   cd backend
-   ```
-2. Create and activate a virtual environment:
-   ```bash
-   python -m venv venv
-   # On Windows:
-   .\venv\Scripts\activate
-   # On macOS/Linux:
-   source venv/bin/activate
-   ```
-3. Install dependencies:
-   ```bash
-   pip install -r requirements.txt
-   ```
-4. Configure your environment variables:
-   - Create a `.env` file in `backend/` based on `.env.example`:
-     ```env
-     GROQ_API_KEY=your_groq_api_key_here
-     PORT=8000
-     AI_PROVIDER=groq
-     JWT_SECRET=your_jwt_secret_key_here
-     JWT_ALGORITHM=HS256
-     ACCESS_TOKEN_EXPIRE_MINUTES=1440
-     ```
-5. Run the FastAPI development server:
-   ```bash
-   uvicorn main:app --reload --port 8000
-   ```
-   The backend API will be running at `http://localhost:8000`.
-
----
-
-### 3. Frontend Setup
-
-1. Open a new terminal and navigate to the `frontend/` folder:
-   ```bash
-   cd frontend
-   ```
-2. Install dependencies:
-   ```bash
-   npm install
-   ```
-3. Start the Vite development server:
-   ```bash
-   npm run dev
-   ```
-   Open `http://localhost:5173` in your browser.
-
----
-
-## 📂 Project Structure
-
-```
-├── backend/
-│   ├── db/                 # SQLite database and query helpers
-│   ├── providers/          # AI provider implementations (Groq, Gemini, Mock)
-│   ├── routes/             # FastAPI API endpoints (auth, quiz, history)
-│   ├── schemas/            # Pydantic request/response schemas
-│   ├── services/           # AI orchestration service
-│   ├── utils/              # Security and topic validation logic
-│   ├── .env.example        # Environment variable template
-│   ├── main.py             # FastAPI entrypoint
-│   └── requirements.txt    # Python dependencies
-├── frontend/
-│   ├── src/
-│   │   ├── components/     # Reusable components (Sidebar, etc.)
-│   │   ├── pages/          # Pages (Landing, Login, Signup, Dashboard, CreateQuiz, Quiz, Results)
-│   │   ├── services/       # Frontend API client
-│   │   ├── App.jsx         # App router and layout
-│   │   └── main.jsx        # React entrypoint
-│   ├── package.json
-│   └── vite.config.js
-└── README.md
+```bash
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install -r backend/requirements.txt
+cd backend
+AI_PROVIDER=mock python -m uvicorn main:app --reload --port 8000
 ```
 
----
+The mock provider serves local quiz questions without a Groq key. Use a built-in topic to try the complete flow. Custom topics outside the built-in list use Groq for semantic validation. The backend is available at [localhost:8000](http://localhost:8000/) and the interactive API reference is at [localhost:8000/docs](http://localhost:8000/docs).
 
-## 📜 License
-This project is developed for academic and educational purposes.
+To enable live generation, copy [`backend/.env.example`](backend/.env.example) to `backend/.env`, set `GROQ_API_KEY` and your own `JWT_SECRET`, and start Uvicorn without the `AI_PROVIDER=mock` prefix. The default live provider is Groq, with `openai/gpt-oss-120b` first in the generation model list. In Windows PowerShell, activate the environment with `& .venv/Scripts/Activate.ps1` and set mock mode with `$env:AI_PROVIDER = "mock"` before starting Uvicorn.
+
+**Frontend**
+
+```bash
+cd frontend
+npm ci
+npm run dev
+```
+
+Open the app at [localhost:5173](http://localhost:5173/). The Vite development server proxies `/api` requests to FastAPI.
+
+## Quiz workflow
+
+```mermaid
+flowchart TD
+    A[Open EcoQuizAI] --> B{Play as guest or sign in?}
+    B -->|Guest| C[Choose a quiz]
+    B -->|Sign up or log in| D[Open dashboard]
+    D --> C
+    C --> E[Pick a surprise topic, browse the catalog, or customize]
+    E --> F[FastAPI validates the topic and requests questions]
+    F -->|Validation or generation error| G[Show error and let the learner revise or retry]
+    G --> E
+    F -->|Quiz generated| H[Answer questions one at a time]
+    H --> I[Review score and missed answers]
+    I --> J{Signed in?}
+    J -->|Yes| K[Save attempt to SQLite and update dashboard]
+    J -->|Guest| L[Try another quiz or create an account]
+```
+
+## Architecture and UML
+
+React and React Router run the learner interface. FastAPI handles topic validation, quiz generation, authentication, and history. The browser scores each attempt and sends signed-in results to the history API with a bearer token. SQLite stores user accounts and completed attempts. The dashboard API calculates progress and badges from those attempts.
+
+```mermaid
+classDiagram
+    direction LR
+
+    class AIService {
+        +generate_quiz(topic, difficulty, question_count, learning_goal, target_audience) QuizResponse
+    }
+    class BaseAIProvider {
+        <<abstract>>
+        +generate_quiz(topic, difficulty, question_count, learning_goal, target_audience) QuizResponse
+    }
+    class GroqProvider
+    class MockProvider
+    class QuizResponse {
+        +topic
+        +difficulty
+        +target_audience
+        +questions
+    }
+    class Question {
+        +id
+        +question
+        +subtopic
+        +options
+        +correctAnswer
+        +explanation
+    }
+
+    BaseAIProvider <|-- GroqProvider
+    BaseAIProvider <|-- MockProvider
+    AIService --> GroqProvider : live
+    AIService --> MockProvider : demo and tests
+    BaseAIProvider ..> QuizResponse : returns
+    QuizResponse "1" *-- "1..20" Question : contains
+```
+
+| API area | Endpoints | Purpose |
+| --- | --- | --- |
+| Authentication | `POST /api/auth/register`, `POST /api/auth/login`, `GET /api/auth/me` | Create accounts, sign in, and retrieve the current user |
+| Quiz | `POST /api/quiz/validate-topic`, `POST /api/quiz/generate` | Screen topics and return questions, answer options, and explanations |
+| History | `POST /api/history/save`, `GET /api/history/dashboard` | Save a signed-in attempt and read the learner's progress |
+
+## User interface
+
+Screenshots from the local app using the mock provider and a synthetic learner.
+
+![EcoQuizAI landing page with the option to play as a guest](docs/ui/landing.png)
+
+| Customize a quiz | Answer questions |
+| --- | --- |
+| ![Quiz configuration with topic, age group, difficulty, and question count](docs/ui/create-quiz.png) | ![Water Conservation question with four answer options and progress controls](docs/ui/quiz.png) |
+
+| Review an attempt | Track progress |
+| --- | --- |
+| ![Result showing 4 out of 5, the missed question, its correct answer, and an explanation](docs/ui/results.png) | ![Dashboard showing one completed quiz, 80 percent average, and the Water Guardian badge](docs/ui/dashboard.png) |
+
+[Mobile quiz screenshot](docs/ui/quiz-mobile.png)
+
+## Automated tests
+
+From the repository root with the Python environment active and dependencies installed:
+
+```bash
+(cd backend && python -m tests.run)
+(cd frontend && npx playwright install chromium)
+npm --prefix frontend run lint
+npm --prefix frontend run test:e2e
+```
+
+On Windows, open each command's folder before running it. Playwright builds the frontend and starts its own Vite preview and FastAPI servers on ports 4173 and 8011. The test runner uses a temporary SQLite database and runs without provider credentials. The GitHub Actions workflow runs the same checks and uploads the results. [Workflow definition](.github/workflows/tests.yml)
+
+| Latest local run · 21 December 2026 | Outcome |
+| --- | --- |
+| Backend unit and API tests | 34 passed |
+| Playwright across desktop and mobile Chromium | 10 passed |
+| ESLint and Vite production build | Passed |
+
+See [TESTING.md](TESTING.md) for the scenario results, defects fixed, and verification limits.
+
+## Project layout
+
+- [`frontend/src/`](frontend/src/) contains the React UI, routing, and API client.
+- [`backend/`](backend/) contains the FastAPI routes, Pydantic schemas, providers, and SQLite access.
+- [`backend/tests/`](backend/tests/) and [`frontend/tests/e2e/`](frontend/tests/e2e/) contain the automated suites.
+- [`docs/ui/`](docs/ui/) contains the screenshots used here.
+
+EcoQuizAI was developed for academic and educational use.

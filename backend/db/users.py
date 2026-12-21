@@ -3,7 +3,9 @@ import os
 import uuid
 from datetime import datetime, timezone
 
-DB_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "ecoquiz.db")
+DB_PATH = os.getenv("ECOQUIZ_DB_PATH") or os.path.join(
+    os.path.dirname(os.path.abspath(__file__)), "ecoquiz.db"
+)
 
 def init_db():
     """Initializes the SQLite database tables if they do not exist."""

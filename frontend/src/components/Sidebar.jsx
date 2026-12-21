@@ -1,4 +1,3 @@
-import { useState, useEffect } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import {
   LayoutDashboard,
@@ -7,36 +6,19 @@ import {
   Dice5,
   LogOut,
 } from "lucide-react";
+import { readStoredUser } from "../services/session";
 import "./Sidebar.css";
 
 const Sidebar = ({ children }) => {
   const navigate = useNavigate();
   const location = useLocation();
 
-  const [user, setUser] = useState(null);
-  const [token, setToken] = useState(null);
-
-  useEffect(() => {
-    const t = localStorage.getItem("token");
-    const u = localStorage.getItem("user");
-    setToken(t);
-    if (u) {
-      try {
-        setUser(JSON.parse(u));
-      } catch (e) {
-        console.error(e);
-        setUser(null);
-      }
-    } else {
-      setUser(null);
-    }
-  }, [location.pathname]);
+  const token = localStorage.getItem("token");
+  const user = readStoredUser();
 
   const handleLogout = () => {
     localStorage.removeItem("token");
     localStorage.removeItem("user");
-    setToken(null);
-    setUser(null);
     navigate("/");
   };
 
@@ -82,6 +64,7 @@ const Sidebar = ({ children }) => {
               <button
                 key={item.path}
                 className={`sidebar-nav-item ${isActive ? "active" : ""}`}
+                aria-label={item.label}
                 onClick={() => navigate(item.path)}
               >
                 <Icon className="nav-icon" size={18} strokeWidth={2} />

@@ -1,9 +1,8 @@
 import sqlite3
-import os
 import uuid
 from datetime import datetime, timezone
 
-DB_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "ecoquiz.db")
+from db.users import DB_PATH
 
 def init_history_db():
     """Initializes the quiz history SQLite table."""

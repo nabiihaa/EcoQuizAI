@@ -21,6 +21,8 @@ node_modules/
 dist/
 dist-ssr/
 *.log
+frontend/playwright-report/
+frontend/test-results/
 
 # Editor & System
 .DS_Store

@@ -11,30 +11,22 @@ import {
   Target,
   Trophy,
 } from "lucide-react";
+import { readStoredUser } from "../services/session";
 import "./Dashboard.css";
 
 const Dashboard = () => {
   const navigate = useNavigate();
 
-  const [user, setUser] = useState(null);
+  const user = readStoredUser();
   const [stats, setStats] = useState(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const token = localStorage.getItem("token");
-    const storedUser = localStorage.getItem("user");
 
     if (!token) {
       navigate("/login");
       return;
-    }
-
-    if (storedUser) {
-      try {
-        setUser(JSON.parse(storedUser));
-      } catch (e) {
-        console.error(e);
-      }
     }
 
     async function fetchDashboardData() {
@@ -204,7 +196,9 @@ const Dashboard = () => {
                   <>
                     <h3 className="insight-title insight-empty">—</h3>
                     <span className="insight-score insight-empty-score">
-                      No quizzes completed yet
+                      {stats?.quizzes_taken
+                        ? "Complete a quiz on another topic to see this insight"
+                        : "No quizzes completed yet"}
                     </span>
                   </>
                 )}
