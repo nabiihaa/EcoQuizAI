@@ -74,6 +74,7 @@ PRESET_TOPICS = {
     "renewable energy",
     "waste management",
     "ocean conservation",
+    "ocean pollution",
     "air pollution",
     "sustainable living",
     "deforestation",

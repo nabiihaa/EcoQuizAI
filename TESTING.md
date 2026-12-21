@@ -1,67 +1,61 @@
-# EcoQuizAI — Testing & Validation
+# Testing and validation
 
-This document describes the automated test suite, validation checks, and verification results for EcoQuizAI.
+## Results for 21 December 2026
 
----
+The local run used macOS 27.3 on arm64, Python 3.14.7, Node.js 26.13.1, Vite 8.3.0, and Playwright 1.66.1. The browser suite ran against the built React app, a local FastAPI server, an isolated SQLite database, and the mock generation provider.
 
-## 1. Automated Backend Tests (`backend/tests/`)
+| Check | Command | Result |
+| --- | --- | --- |
+| Backend unit and API tests | `python -m tests.run` from `backend/` | **34 passed** in 1.47 seconds |
+| Production build | `npm run build` from `frontend/` | **Passed**, 1,926 modules transformed |
+| Desktop and mobile browser tests | `npm run test:e2e` from `frontend/` | **10 passed** in 13.3 seconds, five per profile |
+| Frontend lint | `npm run lint` from `frontend/` | **Passed** |
 
-The backend test suite uses Python's standard-library `unittest` framework with FastAPI's `TestClient` (`httpx`), `httpx.MockTransport` for deterministic Groq error/response testing, an isolated temporary SQLite database for API history/auth tests (so `backend/db/ecoquiz.db` is never modified), and `AI_PROVIDER=mock` where appropriate.
+### Backend outcomes
 
-### How to Run
+| Suite | Passed | What it verifies |
+| --- | ---: | --- |
+| [Validation](backend/tests/test_validation.py) | 16 | Email and password rules, password hashing and JWT helper behavior, and topic screening |
+| [API integration](backend/tests/test_api.py) | 7 | Health, signup and login, authenticated profile and history, quiz payloads, dashboard statistics, and badges |
+| [Provider responses](backend/tests/test_ai_provider_errors.py) | 11 | Groq configuration errors, timeouts, rate limits, outages, malformed and incomplete responses, and model fallback through simulated HTTP responses |
 
-From the `backend/` folder:
+### Browser outcomes
 
-```powershell
-cd backend
-python -m unittest discover -s tests -v
+Each [Playwright scenario](frontend/tests/e2e/quiz.spec.js) passed in Desktop Chrome and Pixel 7 emulation using Chromium.
+
+| Scenario | Verified outcome |
+| --- | --- |
+| Signed-in quiz and history | Signup rejected mismatched passwords. A completed quiz showed **4/5 (80%)** with the missed answer and explanation, unlocked Water Guardian, and saved one history entry. Logout returned to the landing page. An unauthenticated dashboard request redirected to login. Login rejected a wrong password and restored the saved history after valid sign-in. |
+| Guest surprise quiz | Ocean Pollution loaded and could be completed for **5/5**. The results offered account creation, and the browser sent no history save request. |
+| Topic catalog | Combined filters showed the empty state. Clearing them and searching for pollinators found Biodiversity and started its intermediate quiz. |
+| Custom quiz | The API and UI rejected keyboard mashing. A typed built-in topic generated a 10-question quiz with the selected kids audience and intermediate difficulty. |
+| Generation error and retry | A simulated HTTP 503 showed the provider error and a path back to quiz setup. Generating again loaded a quiz. |
+
+### Defects found and fixed
+
+- **Built-in Ocean Pollution topic required Groq validation.** It returned HTTP 503 in an offline browser run. The backend now recognizes the topic as a built-in choice in the catalog and surprise quiz flows.
+- **The mobile sidebar hid button names and the logo extended beyond the sidebar.** The buttons now have explicit accessible names, and the logo fits the collapsed width.
+- **Logout could land on the login page.** The sidebar now reads the session when the route renders. Removing effect-driven session state from the sidebar and dashboard also resolved the two existing React lint errors.
+- **The dashboard said no quizzes had been completed when the learner had attempted only one topic.** It now explains that a second topic is needed to calculate the weakest topic.
+
+### Verification limits
+
+- Live Groq responses, production deployment, physical phones, and browser engines other than Chromium were outside this run.
+- The npm audit summary reported 10 dependency advisories, including 4 in the `--omit=dev` scan. Dependency remediation is pending.
+
+## Reproduce the results
+
+Install the prerequisites in the [README](README.md#run-locally). Activate the Python environment in the terminal that starts Playwright so its backend subprocess uses the installed dependencies.
+
+```bash
+(cd backend && python -m tests.run)
+(cd frontend && npx playwright install chromium)
+npm --prefix frontend run lint
+npm --prefix frontend run test:e2e
 ```
 
-*(If running from `backend\venv`, ensure `pip install -r requirements.txt` has been run so `groq` is installed in the virtual environment.)*
+The backend runner creates a temporary database before importing the app and disables project `.env` loading. Playwright builds the app and launches both servers on localhost. Ports 4173 and 8011 must be available.
 
-### Test Suites
-
-#### A. Unit & Security Validation ([`backend/tests/test_validation.py`](backend/tests/test_validation.py)) — 16 tests
-
-| Test Class / Case | Scope Verified | Result |
-|---|---|---|
-| `TestEmailValidation` (`test_valid_emails_pass`, `test_invalid_emails_raise`) | Accepts valid emails; rejects missing `@`, illegal chars (`xy#@gmail.com`, `xyz@#.com`), invalid domains | Pass |
-| `TestPasswordValidation` (`test_strong_password_passes`, `test_weak_passwords_raise`) | Enforces 8+ chars, uppercase, lowercase, digit, and special character | Pass |
-| `TestSecurityHelpers` | `bcrypt` hashing/verification, JWT encoding/decoding, expired and tampered JWT rejection | Pass |
-| `TestTopicValidation` | Anti-gibberish heuristics (short, >80 chars, repeated chars, digits-only, `lorem ipsum`, consonant/keyboard mashes), preset topic acceptance, missing/401 Groq key (`AIConfigurationError`), mocked Groq valid/off-topic responses, transient `AIUnavailableError` fallback to `FALLBACK_ECO_WORDS` | Pass |
-
-#### B. API Integration Tests ([`backend/tests/test_api.py`](backend/tests/test_api.py)) — 7 tests
-
-| Test Case | Endpoint(s) & Behavior Verified | Result |
-|---|---|---|
-| `test_health_root` | `GET /` returns `status: "online"` and `groq_key_configured` | Pass |
-| `test_register_login_and_me_flow` | `POST /api/auth/register` (201 + JWT), duplicate email rejection (400), `POST /api/auth/login` (200 / 401), `GET /api/auth/me` (200 with Bearer token, 401/403 without) | Pass |
-| `test_register_rejects_invalid_email_and_weak_password` | Rejects whitespace-only names, malformed emails, and weak passwords with HTTP 400 | Pass |
-| `test_validate_topic_endpoint` | `POST /api/quiz/validate-topic` accepts preset topics, rejects gibberish and mocked off-topic requests | Pass |
-| `test_generate_quiz_with_mock_provider` | `POST /api/quiz/generate` returns requested question count, 4 options per question, `correctAnswer` present in `options`, and `explanation` | Pass |
-| `test_generate_quiz_rejects_invalid_topic` | Rejects `lorem ipsum` with HTTP 400 and out-of-range `question_count` with HTTP 422 | Pass |
-| `test_history_save_and_dashboard_stats` | `GET /api/history/dashboard` blank state, rejects invalid score/percentage bounds (422), `POST /api/history/save` (201), dashboard aggregation (`quizzes_taken`, `average_score`, `topics_explored`, `strongest_topic`, `weakest_topic`, case-insensitive unlocked badges) | Pass |
-
-#### C. AI Provider Error Handling ([`backend/tests/test_ai_provider_errors.py`](backend/tests/test_ai_provider_errors.py)) — 11 tests
-
-Covers missing/rejected Groq credentials (`503`), timeouts (`504` without SDK retries), connection errors keeping keyword fallback (`200`), rate limits/outages (`503`), model fallback on malformed JSON or incomplete quizzes, empty responses (`502`), explicit `AI_PROVIDER=mock` operation, and unexpected `500` sanitization.
-
-**Latest Run Summary:** `Ran 34 tests in 4.388s — OK`
-
----
-
-## 2. Frontend Build & Lint Validation
-
-| Check | Command | Outcome | Notes |
-|---|---|---|---|
-| Production Build | `npm --prefix frontend run build` | **Pass** (`✓ built in 1.83s`) | Bundled 1,925 modules into `frontend/dist/` |
-| ESLint | `npm --prefix frontend run lint` | **2 pre-existing errors** | `react-hooks/set-state-in-effect` in `Sidebar.jsx` and `Dashboard.jsx` |
-
----
-
-## 3. Manual End-to-End Validation Checklist
-
-1. **Authentication:** Sign up with a valid email & strong password → verify redirect to dashboard; test invalid email/password error messages on Signup/Login.
-2. **Topic Screening:** On Create Quiz, enter gibberish (`asdfghjkl`), filler (`lorem ipsum`), and off-topic text → confirm validation blocks quiz generation; enter a valid eco topic (e.g., `Water Conservation`, `Solar Energy`) → confirm quiz starts.
-3. **Quiz Flow & Review:** Answer all questions step-by-step → verify score, percentage, correct answers, and explanations on the Results page.
-4. **Dashboard Persistence:** Return to Dashboard → confirm `quizzes_taken`, `average_score`, `topics_explored`, strongest/weakest topics, recent quizzes, and badges update accurately.
+- Open the HTML report with `npx playwright show-report` from `frontend/`. JUnit results are written to `frontend/test-results/junit.xml`, alongside traces and screenshots for failures.
+- To capture the documented screens again on macOS or Linux, run `ECOQUIZ_CAPTURE_UI=1 npm run test:e2e` from `frontend/` and look in `test-results/`.
+- The [Automated tests workflow](.github/workflows/tests.yml) runs on pull requests, pushes to `main`, and manual dispatch. Its `test-results` artifact contains the backend log, browser report, and JUnit XML.

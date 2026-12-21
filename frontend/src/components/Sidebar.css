@@ -250,6 +250,15 @@
     padding: 16px 10px;
   }
 
+  .sidebar-header {
+    padding-left: 0;
+    text-align: center;
+  }
+
+  .sidebar-logo {
+    font-size: 14px;
+  }
+
   .sidebar-logo span,
   .nav-label,
   .user-details,
