@@ -66,12 +66,6 @@ const Dashboard = () => {
     fetchDashboardData();
   }, [navigate]);
 
-  const handleLogout = () => {
-    localStorage.removeItem("token");
-    localStorage.removeItem("user");
-    navigate("/");
-  };
-
   const handlePracticeWeakTopic = () => {
     const topicToPractice = stats?.weakest_topic?.topic;
     if (!topicToPractice) return;

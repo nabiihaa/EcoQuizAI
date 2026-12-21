@@ -1,7 +1,7 @@
 import sqlite3
 import os
 import uuid
-from datetime import datetime
+from datetime import datetime, timezone
 
 DB_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "ecoquiz.db")
 
@@ -51,7 +51,7 @@ def get_user_by_id(user_id: str) -> dict | None:
 def create_user(name: str, email: str, hashed_password: str) -> dict:
     """Creates a new user record in the database."""
     user_id = str(uuid.uuid4())
-    created_at = datetime.utcnow().isoformat()
+    created_at = datetime.now(timezone.utc).isoformat()
     clean_email = email.strip().lower()
     clean_name = name.strip()
 

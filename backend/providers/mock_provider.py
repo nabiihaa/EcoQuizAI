@@ -106,11 +106,14 @@ class MockProvider(BaseAIProvider):
         questions = []
         is_kids = (target_audience or "").lower().strip() == "kids"
 
+        normalized_topic = (topic or "").strip().lower()
         if is_kids:
-            kb_items = KIDS_TOPIC_KNOWLEDGE_BASE.get(topic, [])
+            kb_map = {k.lower(): v for k, v in KIDS_TOPIC_KNOWLEDGE_BASE.items()}
+            kb_items = kb_map.get(normalized_topic, [])
             template_pool = list(KIDS_GENERIC_TEMPLATES)
         else:
-            kb_items = TOPIC_KNOWLEDGE_BASE.get(topic, [])
+            kb_map = {k.lower(): v for k, v in TOPIC_KNOWLEDGE_BASE.items()}
+            kb_items = kb_map.get(normalized_topic, [])
             template_pool = list(GENERIC_QUESTION_TEMPLATES)
 
         idx = 1
@@ -133,7 +136,6 @@ class MockProvider(BaseAIProvider):
             idx += 1
 
         # Fill remaining with dynamic custom templates matching topic, difficulty, learning_goal
-        template_pool = list(GENERIC_QUESTION_TEMPLATES)
         random.shuffle(template_pool)
 
         while idx <= question_count:

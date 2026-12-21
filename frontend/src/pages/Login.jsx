@@ -49,7 +49,7 @@ const Login = () => {
       }
 
       navigate("/dashboard");
-    } catch (err) {
+    } catch {
       setError("Could not connect to authentication server.");
     } finally {
       setLoading(false);

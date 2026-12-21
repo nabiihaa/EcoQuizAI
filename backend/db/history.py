@@ -1,7 +1,7 @@
 import sqlite3
 import os
 import uuid
-from datetime import datetime
+from datetime import datetime, timezone
 
 DB_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "ecoquiz.db")
 
@@ -33,35 +33,38 @@ BADGES_DEF = [
         "title": "Water Guardian",
         "icon": "💧",
         "description": "Scored 80%+ on Water Conservation",
-        "condition": lambda h: any(item["percentage"] >= 80 and "Water" in item["topic"] for item in h)
+        "condition": lambda h: any(item["percentage"] >= 80 and "water" in item["topic"].lower() for item in h)
     },
     {
         "id": "climate_champion",
         "title": "Climate Champion",
         "icon": "🌡️",
         "description": "Scored 80%+ on Climate Change",
-        "condition": lambda h: any(item["percentage"] >= 80 and "Climate" in item["topic"] for item in h)
+        "condition": lambda h: any(item["percentage"] >= 80 and "climate" in item["topic"].lower() for item in h)
     },
     {
         "id": "biodiversity_protector",
         "title": "Biodiversity Protector",
         "icon": "🌿",
         "description": "Scored 80%+ on Biodiversity",
-        "condition": lambda h: any(item["percentage"] >= 80 and "Biodiversity" in item["topic"] for item in h)
+        "condition": lambda h: any(item["percentage"] >= 80 and "biodiversity" in item["topic"].lower() for item in h)
     },
     {
         "id": "clean_energy_pioneer",
         "title": "Clean Energy Pioneer",
         "icon": "⚡",
         "description": "Scored 80%+ on Renewable Energy",
-        "condition": lambda h: any(item["percentage"] >= 80 and ("Renewable" in item["topic"] or "Energy" in item["topic"]) for item in h)
+        "condition": lambda h: any(
+            item["percentage"] >= 80 and ("renewable" in item["topic"].lower() or "energy" in item["topic"].lower())
+            for item in h
+        )
     },
     {
         "id": "zero_waste_hero",
         "title": "Zero Waste Hero",
         "icon": "♻️",
         "description": "Scored 80%+ on Waste Management",
-        "condition": lambda h: any(item["percentage"] >= 80 and "Waste" in item["topic"] for item in h)
+        "condition": lambda h: any(item["percentage"] >= 80 and "waste" in item["topic"].lower() for item in h)
     },
     {
         "id": "master_environmentalist",
@@ -95,7 +98,7 @@ def calculate_user_badges(history: list[dict]) -> list[dict]:
 def save_quiz_result(user_id: str, topic: str, score: int, total: int, percentage: int) -> dict:
     """Saves a completed quiz result to database for an authenticated user."""
     result_id = str(uuid.uuid4())
-    completed_at = datetime.utcnow().isoformat()
+    completed_at = datetime.now(timezone.utc).isoformat()
 
     conn = sqlite3.connect(DB_PATH)
     cursor = conn.cursor()

@@ -25,7 +25,10 @@ const Sidebar = ({ children }) => {
         setUser(JSON.parse(u));
       } catch (e) {
         console.error(e);
+        setUser(null);
       }
+    } else {
+      setUser(null);
     }
   }, [location.pathname]);
 
@@ -38,9 +41,10 @@ const Sidebar = ({ children }) => {
   };
 
   const getInitials = (name) => {
-    if (!name) return "U";
-    return name
-      .split(" ")
+    const trimmed = name?.trim();
+    if (!trimmed) return "U";
+    return trimmed
+      .split(/\s+/)
       .map((n) => n[0])
       .join("")
       .toUpperCase()

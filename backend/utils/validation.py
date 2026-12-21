@@ -1,5 +1,6 @@
 import re
 from email_validator import validate_email, EmailNotValidError
+from utils.groq_client import AIUnavailableError, GROQ_VALIDATOR_MODELS, request_groq_json
 
 def validate_email_format(email: str) -> None:
     """
@@ -94,10 +95,6 @@ FALLBACK_ECO_WORDS = {
 }
 
 
-class AIConfigurationError(RuntimeError):
-    """Raised when the Groq API key is missing, placeholder, or rejected (401)."""
-
-
 def _check_gibberish(stripped: str) -> str | None:
     """Return an error reason if topic is obvious gibberish or filler, else None."""
     if len(stripped) < 2:
@@ -133,7 +130,7 @@ def validate_environmental_topic(topic: str) -> tuple[bool, str]:
     Uses Tier 1 anti-gibberish heuristics followed by Groq AI semantic classification
     so valid topics (e.g. EV, Tesla car, sustainable fashion) are never blocked by
     a rigid keyword list.
-    Raises AIConfigurationError if GROQ_API_KEY is missing or invalid (401).
+    Raises AIProviderError if no valid classification is available.
     """
     if not topic or not isinstance(topic, str):
         return False, "Topic cannot be empty. Please enter an environmental topic."
@@ -147,20 +144,6 @@ def validate_environmental_topic(topic: str) -> tuple[bool, str]:
     if lower_topic in PRESET_TOPICS:
         return True, "Valid environmental topic."
 
-    import json
-    import logging
-    from utils.groq_client import get_groq_api_key, GROQ_VALIDATOR_MODELS, is_auth_error
-
-    api_key = get_groq_api_key()
-    if not api_key:
-        raise AIConfigurationError(
-            "Groq API key is not configured in backend/.env. Please add a valid GROQ_API_KEY to enable AI topic validation and quiz generation."
-        )
-
-    from groq import Groq
-    client = Groq(api_key=api_key)
-    last_error = None
-
     system_prompt = (
         "You are a fair, intelligent topic validator for EcoQuizAI, an environmental and sustainability learning platform.\n"
         "Determine if the user's topic is genuinely related to ANY aspect of:\n"
@@ -173,35 +156,30 @@ def validate_environmental_topic(topic: str) -> tuple[bool, str]:
         'Return valid JSON only: {"is_valid": boolean, "reason": string}'
     )
 
-    for model_name in GROQ_VALIDATOR_MODELS:
-        try:
-            res = client.chat.completions.create(
-                model=model_name,
-                messages=[
-                    {"role": "system", "content": system_prompt},
-                    {"role": "user", "content": f"Topic: {stripped}"},
-                ],
-                response_format={"type": "json_object"},
-                temperature=0.0,
-                timeout=8.0,
-            )
-            raw = res.choices[0].message.content.strip()
-            data = json.loads(raw)
-            if not data.get("is_valid"):
-                reason = data.get("reason") or f"'{stripped}' is not recognized as an environmental or sustainability topic."
-                return False, reason
+    def parse_validation(data: dict) -> tuple[bool, str]:
+        is_valid = data.get("is_valid")
+        if not isinstance(is_valid, bool):
+            raise ValueError("Expected a boolean topic classification")
+        if is_valid:
             return True, "Valid environmental topic."
-        except Exception as err:
-            if is_auth_error(err):
-                raise AIConfigurationError(
-                    "Your GROQ_API_KEY in backend/.env was rejected (401 Invalid API Key). Please update it with a valid Groq key."
-                ) from err
-            logging.getLogger(__name__).warning(f"Groq validator model {model_name} failed: {err}")
-            last_error = err
+        reason = data.get("reason")
+        if not isinstance(reason, str) or not reason.strip():
+            reason = f"'{stripped}' is not recognized as an environmental or sustainability topic."
+        return False, reason
 
-    # Only if Groq experienced a transient outage/timeout (NOT auth failure): check whole words
-    words = set(re.findall(r"[a-zA-Z]+", lower_topic))
-    if words & FALLBACK_ECO_WORDS:
-        return True, "Valid environmental topic."
-
-    raise RuntimeError(f"AI topic validation is temporarily unavailable: {last_error}")
+    try:
+        return request_groq_json(
+            GROQ_VALIDATOR_MODELS,
+            [
+                {"role": "system", "content": system_prompt},
+                {"role": "user", "content": f"Topic: {stripped}"},
+            ],
+            parse_validation,
+            temperature=0.0,
+            timeout=8.0,
+        )
+    except AIUnavailableError:
+        words = set(re.findall(r"[a-zA-Z]+", lower_topic))
+        if words & FALLBACK_ECO_WORDS:
+            return True, "Valid environmental topic."
+        raise
